@@ -2,6 +2,8 @@
 import { useParams, Link } from 'react-router-dom';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { FormField } from '@/components/FormField';
+import { useConfirm } from '@/components/ConfirmDialog';
+import { useToast } from '@/contexts/ToastContext';
 import {
   fetchExam,
   fetchQuestionsWithOptions,
@@ -18,6 +20,8 @@ const EMPTY_OPTIONS = ['', '', '', ''];
 
 export default function ExamQuestionsPage() {
   const { id } = useParams<{ id: string }>();
+  const confirm = useConfirm();
+  const { showToast } = useToast();
   const [exam, setExam] = useState<Exam | null>(null);
   const [questions, setQuestions] = useState<QuestionWithOptions[]>([]);
   const [loading, setLoading] = useState(true);
@@ -81,19 +85,31 @@ export default function ExamQuestionsPage() {
       setOptions(EMPTY_OPTIONS);
       setCorrectIndex(0);
       await load();
+      showToast('Question added');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to add question');
+      showToast('Failed to add question', 'error');
     } finally {
       setSubmitting(false);
     }
   }
 
   async function handleDelete(questionId: string) {
+    const ok = await confirm({
+      title: 'Delete this question?',
+      message: 'This cannot be undone. Any saved answers for it will also be removed.',
+      confirmLabel: 'Delete',
+      danger: true,
+    });
+    if (!ok) return;
+
     try {
       await deleteQuestion(questionId);
       await load();
+      showToast('Question deleted');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to delete question');
+      showToast('Failed to delete question', 'error');
     }
   }
 
@@ -108,6 +124,7 @@ export default function ExamQuestionsPage() {
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to reorder');
+      showToast('Failed to reorder question', 'error');
     }
   }
 
@@ -136,8 +153,12 @@ export default function ExamQuestionsPage() {
                 onSaved={() => {
                   setEditingId(null);
                   void load();
+                  showToast('Question updated');
                 }}
-                onError={setError}
+                onError={(msg) => {
+                  setError(msg);
+                  showToast('Failed to save changes', 'error');
+                }}
               />
             ) : (
               <div key={q.id} className="rounded-xl border border-slate-200 bg-white p-4">
