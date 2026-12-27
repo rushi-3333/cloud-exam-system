@@ -42,7 +42,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } = supabase.auth.onAuthStateChange((_event, newSession) => {
       setSession(newSession);
       if (newSession?.user) {
-        loadProfile(newSession.user.id);
+        setLoading(true);
+        void loadProfile(newSession.user.id).finally(() => setLoading(false));
       } else {
         setProfile(null);
       }

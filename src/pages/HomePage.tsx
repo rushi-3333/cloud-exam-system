@@ -2,12 +2,12 @@
 
 const FEATURES = [
   {
-    title: 'Timed, tamper-proof exams',
+    title: 'Timed exams',
     body: 'Server-anchored countdown timer survives refreshes and resists clock manipulation.',
   },
   {
-    title: 'Real-time monitoring',
-    body: 'Admins see active attempts update live as students take exams.',
+    title: 'Exam monitoring',
+    body: 'The monitoring screen refreshes active attempts every ten seconds.',
   },
   {
     title: 'Automatic grading',
@@ -15,7 +15,7 @@ const FEATURES = [
   },
   {
     title: 'Role-based security',
-    body: 'Row Level Security on every table means students can never see answers early or alter scores.',
+    body: 'The server checks roles and keeps the answer key out of the exam screen.',
   },
 ];
 
@@ -81,7 +81,7 @@ export default function HomePage() {
       </main>
 
       <footer className="border-t border-slate-200 py-6 text-center text-xs text-slate-400">
-        Cloud Exam System — built on React, TypeScript, and Supabase.
+        Cloud Exam System — built on React, TypeScript and MongoDB.
       </footer>
     </div>
   );

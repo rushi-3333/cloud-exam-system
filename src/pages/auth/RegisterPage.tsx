@@ -22,8 +22,8 @@ export default function RegisterPage() {
       setError('Passwords do not match.');
       return;
     }
-    if (password.length < 8) {
-      setError('Password must be at least 8 characters.');
+    if (password.length < 10) {
+      setError('Password must be at least 10 characters.');
       return;
     }
 
@@ -40,10 +40,10 @@ export default function RegisterPage() {
 
   if (success) {
     return (
-      <AuthLayout title="Check your email">
+      <AuthLayout title="Account created">
         <p className="text-sm text-slate-600">
-          We sent a confirmation link to <strong>{email}</strong>. Confirm your
-          email, then{' '}
+          Your account for <strong>{email}</strong> is ready.
+          You can now{' '}
           <Link to="/login" className="text-brand-600 hover:underline">
             sign in
           </Link>
@@ -79,7 +79,7 @@ export default function RegisterPage() {
           type="password"
           autoComplete="new-password"
           required
-          minLength={8}
+          minLength={10}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
@@ -89,7 +89,7 @@ export default function RegisterPage() {
           type="password"
           autoComplete="new-password"
           required
-          minLength={8}
+          minLength={10}
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
         />

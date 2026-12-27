@@ -1,7 +1,7 @@
 ﻿import { useEffect, useState } from 'react';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { RemainingTimeCell } from '@/components/RemainingTimeCell';
-import { supabase } from '@/lib/supabaseClient';
+
 import { fetchActiveAttempts, type ActiveAttempt } from '@/services/adminService';
 
 export default function LiveMonitoringPage() {
@@ -22,18 +22,8 @@ export default function LiveMonitoringPage() {
   useEffect(() => {
     void load();
 
-    const channel = supabase
-      .channel('live-monitoring')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'exam_attempts' },
-        () => void load()
-      )
-      .subscribe();
-
-    return () => {
-      void supabase.removeChannel(channel);
-    };
+    const timer = window.setInterval(load, 10000);
+    return () => window.clearInterval(timer);
   }, []);
 
   return (

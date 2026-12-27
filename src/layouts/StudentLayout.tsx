@@ -15,13 +15,13 @@ export function StudentLayout({ children }: { children: ReactNode }) {
   const { profile, signOut } = useAuth();
 
   return (
-    <div className="flex min-h-screen bg-slate-50">
-      <aside className="w-56 shrink-0 border-r border-slate-200 bg-white">
+    <div className="flex flex-col md:flex-row min-h-screen bg-slate-50">
+      <aside className="w-full md:w-56 shrink-0 border-r border-slate-200 bg-white">
         <div className="border-b border-slate-200 px-5 py-4">
           <p className="text-sm font-semibold text-slate-900">Cloud Exam System</p>
           <p className="text-xs text-slate-500">Student</p>
         </div>
-        <nav className="flex flex-col gap-0.5 p-3">
+        <nav className="flex overflow-x-auto whitespace-nowrap md:flex-col gap-0.5 p-3">
           {NAV_ITEMS.map((item) => (
             <NavLink
               key={item.to}
@@ -47,7 +47,7 @@ export function StudentLayout({ children }: { children: ReactNode }) {
           </button>
         </div>
       </aside>
-      <main className="flex-1 overflow-y-auto">{children}</main>
+      <main className="min-w-0 flex-1 overflow-y-auto">{children}</main>
     </div>
   );
 }
