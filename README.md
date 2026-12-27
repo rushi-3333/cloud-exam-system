@@ -1,6 +1,8 @@
-﻿# Cloud Exam System
+# Cloud Exam System
 
-A production-grade, cloud-native online examination platform. Admins create and manage timed exams; students take them under a server-anchored timer with real-time integrity monitoring, and receive instantly, securely graded results.
+**[Interactive sample](https://rushi-3333.github.io/Rushi-Protfolio/demos/exam/)** · Try a timed practice quiz with local grading. The production app below uses Supabase for accounts, timing and server-side grading.
+
+A web-based examination platform. Admins create and manage timed exams; students take them under a server-anchored timer with real-time integrity monitoring, and receive instantly, securely graded results.
 
 **Live app:** https://cloud-exam-system.vercel.app
 
@@ -143,3 +145,4 @@ Add screenshots of the admin dashboard, exam-taking interface, and analytics pag
 ## Future improvements
 
 See docs/remaining-work-checklist.md for the full list.
+

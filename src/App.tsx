@@ -1,7 +1,7 @@
 ﻿import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { AuthProvider } from '@/contexts/AuthContext';
-import { ToastProvider } from '@/contexts/ToastContext';
-import { ConfirmProvider } from '@/components/ConfirmDialog';
+import { AuthProvider } from '@/contexts/AuthContextProvider';
+import { ToastProvider } from '@/contexts/ToastContextProvider';
+import { ConfirmProvider } from '@/components/ConfirmDialogProvider';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import RootRedirect from '@/pages/RootRedirect';
 import LoginPage from '@/pages/auth/LoginPage';
