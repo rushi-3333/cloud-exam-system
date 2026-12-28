@@ -75,7 +75,7 @@ export default function RegisterPage() {
         />
         <FormField
           id="password"
-          label="Password"
+          label="Password (10 characters minimum)"
           type="password"
           autoComplete="new-password"
           required

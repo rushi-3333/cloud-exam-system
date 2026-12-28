@@ -1,3 +1,4 @@
+import {ensurePracticeExam} from "./practice.mjs";
 import {MongoClient} from "mongodb";
 import {randomBytes, randomUUID, scrypt, timingSafeEqual, createHash} from "node:crypto";
 import {promisify} from "node:util";
@@ -14,6 +15,25 @@ export function check(ok, status=400, message="Invalid request"){
 export async function passwordHash(value,salt=key()){
   check(typeof value==="string" && value.length>=10 && value.length<=128,400,"Use 10–128 characters for your password.");
   return {salt, passwordHash:(await hash(value,salt,64,{N:32768,maxmem:67108864})).toString("hex")};
+}
+// In a seeded installation the original collections remain private to fixture
+// accounts. Public accounts, sessions and application data use a separate set.
+const separate = process.env.SAMPLE_ONLY === "1";
+function publicStore(db) {
+  if (!separate) return db;
+  return {collection: name => db.collection("members_" + name)};
+}
+export async function storeForRequest(db, req, q) {
+  if (!separate) return db;
+  if (q.action === "register" || q.action === "login") {
+    const email = String(q.email || "").trim().toLowerCase();
+    const sample = await db.collection("accounts").findOne({email}, {projection:{_id:1}});
+    if (q.action === "register") check(!sample,409,"Email already registered. Please sign in.");
+    if (sample) return db;
+  } else if (await identify(db,req)) {
+    return db;
+  }
+  return publicStore(db);
 }
 let connection;
 export async function connect(){
@@ -33,7 +53,9 @@ async function open(uri){
       [["answers",{attempt_id:1,question_id:1}],["results",{attempt_id:1}],
       ["exam_attempts",{student_id:1,exam_id:1,number:1}],["questions",{exam_id:1},{unique:false}]])
     ];
-    for(const [table,fields,opts] of indexes) await db.collection(table).createIndex(fields,opts??{unique:true});
+    for(const store of (separate ? [db,publicStore(db)] : [db])){
+      await Promise.all(indexes.map(([table,fields,opts])=>store.collection(table).createIndex(fields,opts??{unique:true})));
+    }
     return db;
   } catch(e){await client.close();throw e}
 }
@@ -67,10 +89,17 @@ export async function auth(db,q,u,res){
     const n=await db.collection("throttle").findOneAndUpdate({_id:bucket},{$inc:{n:1},$setOnInsert:{expires:new Date(Date.now()+600000)}},{upsert:true,returnDocument:"after"});
     check(n.n<=20,429,"Please wait before trying again.");
     if(q.action==="register"){
-      check(process.env.SAMPLE_ONLY!=="1",403,"Registration is closed.");
+      check(process.env.REGISTRATION_CLOSED!=="1",403,"Registration is temporarily unavailable.");
+      check(typeof q.email==="string" && email.length<=254,400,"Enter a valid email address.");
+      check(typeof q.password==="string" && q.password.trim().length>=10 && q.password.length<=128,400,"Use a password with 10 to 128 characters.");
       const data=q.options?.data||{};
       const role=campus?data.role:"student";
-      check(["student","alumni"].includes(role),403);
+      const names = campus ? [data.first_name,data.last_name] : [data.full_name];
+      check(names.every(v=>typeof v==="string" && v.trim()),400,"Please enter your full name.");
+      check(!data.role || data.role===role,403,"This role cannot be registered.");
+      check(!await db.collection("accounts").findOne({email},{projection:{_id:1}}),409,"Email already registered. Please sign in.");
+      check(["student","alumni"].includes(role),403,"Choose a student or alumni account.");
+      if (separate) await ensurePracticeExam(db);
       await createAccount(db,email,q.password,role,data);
       return {session:null};
     }

@@ -1,4 +1,4 @@
-import {auth,identify,connect,check,campus,uid,now} from "../server/mongo.mjs";
+import {storeForRequest,auth,identify,connect,check,campus,uid,now} from "../server/mongo.mjs";
 import {domain} from "../server/domain.mjs";
 const tables="profiles notifications audit_logs exams questions question_options answers exam_attempts results proctoring_events".split(" ");
 const scalar=x=>x===null||["boolean","string","number"].includes(typeof x);
@@ -19,7 +19,7 @@ export default async function handler(req,res){
     check(!req.headers.origin||new URL(req.headers.origin).host===req.headers.host,403);
     const q=req.body;
     check(q&&JSON.stringify(q).length<=96000);
-    const db=await connect(), u=await identify(db,req);
+    const db=await storeForRequest(await connect(),req,q), u=await identify(db,req);
     if(["login","logout","register","session"].includes(q.action))
       return res.status(200).json({data:await auth(db,q,u,res)});
     const admin=u?.role==="admin";
