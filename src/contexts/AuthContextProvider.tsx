@@ -28,7 +28,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   useEffect(() => {
+    // A sign-in or sign-out can finish before the initial session request.
+    let acceptInitialSession = true;
     supabase.auth.getSession().then(({ data: { session: initialSession } }) => {
+      if (!acceptInitialSession) return;
       setSession(initialSession);
       if (initialSession?.user) {
         loadProfile(initialSession.user.id).finally(() => setLoading(false));
@@ -40,16 +43,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, newSession) => {
+      acceptInitialSession = false;
       setSession(newSession);
       if (newSession?.user) {
         setLoading(true);
         void loadProfile(newSession.user.id).finally(() => setLoading(false));
       } else {
         setProfile(null);
+        setLoading(false);
       }
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      acceptInitialSession = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   async function signUp(email: string, password: string, fullName: string) {
