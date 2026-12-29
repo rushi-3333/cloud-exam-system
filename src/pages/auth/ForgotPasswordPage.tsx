@@ -1,73 +1,17 @@
-﻿import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { AuthLayout } from '@/layouts/AuthLayout';
-import { FormField } from '@/components/FormField';
-import { useAuth } from '@/contexts/AuthContext';
 
 export default function ForgotPasswordPage() {
-  const { requestPasswordReset } = useAuth();
-  const [email, setEmail] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [sent, setSent] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-
-  async function handleSubmit(e: FormEvent) {
-    e.preventDefault();
-    setError(null);
-    setSubmitting(true);
-    const { error: resetError } = await requestPasswordReset(email);
-    setSubmitting(false);
-
-    if (resetError) {
-      setError(resetError);
-      return;
-    }
-    setSent(true);
-  }
-
-  if (sent) {
-    return (
-      <AuthLayout title="Check your email">
-        <p className="text-sm text-slate-600">
-          If an account exists for <strong>{email}</strong>, a password reset
-          link has been sent.
-        </p>
-        <Link to="/login" className="mt-4 inline-block text-sm text-brand-600 hover:underline">
-          Back to sign in
-        </Link>
-      </AuthLayout>
-    );
-  }
-
   return (
-    <AuthLayout title="Reset your password" subtitle="We'll email you a reset link">
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <FormField
-          id="email"
-          label="Email"
-          type="email"
-          autoComplete="email"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-
-        {error && (
-          <p role="alert" className="text-sm text-red-600">
-            {error}
-          </p>
-        )}
-
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {submitting ? 'Sending…' : 'Send reset link'}
-        </button>
-      </form>
-
-      <Link to="/login" className="mt-4 inline-block text-sm text-slate-500 hover:underline">
+    <AuthLayout title="Get help signing in">
+      <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+        Email recovery is unavailable. No reset link will be sent.
+      </p>
+      <ol className="my-4 list-decimal space-y-2 pl-5 text-sm text-slate-700">
+        <li>Check the email you registered with and your saved passwords.</li>
+        <li>If an exam is approaching, contact your exam coordinator with your registered email and exam name. Never send your password.</li>
+      </ol>
+      <Link to="/login" className="block rounded-lg bg-brand-600 px-4 py-3 text-center text-sm font-medium text-white">
         Back to sign in
       </Link>
     </AuthLayout>

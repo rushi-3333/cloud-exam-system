@@ -8,6 +8,8 @@ export default function LoginPage() {
   const { signIn } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
+  const [visible, setVisible] = useState(false);
+  const [caps, setCaps] = useState(false);
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -41,12 +43,21 @@ export default function LoginPage() {
         <FormField
           id="password"
           label="Password"
-          type="password"
+          type={visible ? "text" : "password"}
+          onKeyUp={e => setCaps(e.getModifierState("CapsLock"))}
+          onBlur={() => setCaps(false)}
           autoComplete="current-password"
           required
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+          <span role="status" style={{ fontSize: 13 }}>{caps && "Caps Lock is on"}</span>
+          <button type="button" aria-controls="password" onClick={() => setVisible(!visible)}
+            style={{ background: "transparent", border: 0, cursor: "pointer", fontSize: 14, fontWeight: 600, minHeight: 42, color: "inherit" }}>
+            {visible ? "Hide password" : "Show password"}
+          </button>
+        </div>
 
         {error && (
           <p role="alert" className="text-sm text-red-600">
